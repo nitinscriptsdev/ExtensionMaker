@@ -11,6 +11,8 @@ Storage = require "libs.storage"
 Api = require "libs.api"
 Constants = require "libs.constants"
 Update = require "libs.update"
+Validator = require "libs.code_validator"
+
 
 -- Check for update
 Update.checkForUpdate(
@@ -200,7 +202,7 @@ function generateNew.onClick()
 local prompt = Constants.DEFAULT_PROMPT
 
 -- Toast message
-Toast.setText(this, "Processing start", Toast.LENGTH_LONG).show()
+Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
 
 -- Show generation message
 generationStatus.setText("Generating...")
@@ -211,12 +213,18 @@ generateNew.setEnabled(false)
 
 -- Send request to AI
 Api.getGeminiResponse(tostring(prompt), function(message)
+local code = cleanResponse(message)
+local valid, err = Validator.validate(code)
 
 -- Toast message
-Toast.setText(this,"Processing complete", Toast.LENGTH_LONG).show()
+Toast.makeText(this,"Processing complete", Toast.LENGTH_LONG).show()
 
 -- Add AI response
-addNew(cleanResponse(message))
+if valid then
+addNew(code)
+else
+App.dialog("Find error", tostring(err))
+end
 
 -- Hide generation status
 generationStatus.setText("")
@@ -238,7 +246,7 @@ local system_prompt = Constants.DEFAULT_CREATION_PROMPT
 local prompt = system_prompt .. user_request
 
 -- Toast message
-Toast.setText(this, "Processing start", Toast.LENGTH_LONG).show()
+Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
 
 -- Show generation message
 generationStatus.setText("Generating...")
@@ -249,12 +257,18 @@ generateNew.setEnabled(false)
 
 -- Send response to AI
 Api.getGeminiResponse(tostring(prompt), function(message)
+local code = cleanResponse(message)
+local valid, err = Validator.validate(code)
 
 -- Toast message
-Toast.setText(this, "Processing complete", Toast.LENGTH_LONG).show()
+Toast.makeText(this, "Processing complete", Toast.LENGTH_LONG).show()
 
 -- Show AI response
-addNew(cleanResponse(message))
+if valid then
+addNew(code)
+else
+App.dialog("Find error", tostring(err))
+end
 
 -- Hide generation status
 generationStatus.setText("")

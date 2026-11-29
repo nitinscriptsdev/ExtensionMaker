@@ -1,6 +1,6 @@
 {
-  "version": "1.1-beta.4",
-  "versionCode": 5,
-  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.1-beta.4/ExtensionMaker.ppk",
-  "notes": "Beta release with improved download and import system."
+  "version": "1.1-beta.5",
+  "versionCode": 6,
+  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.1-beta.5/ExtensionMaker.ppk",
+  "notes": "Beta release\nWhat's new?\n1. added code validation\n2. improved system prompt\n3. In the generated extension the user's username will be used as a developer"
 }
