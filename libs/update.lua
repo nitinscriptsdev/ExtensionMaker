@@ -1,5 +1,8 @@
 Import = require "import"
 Environment = Import("android.os.Environment")
+Intent = Import("android.content.Intent")
+File = Import("java.io.File")
+MimeTypeMap = Import("android.webkit.MimeTypeMap")
 
 local Update = {}
 
@@ -138,6 +141,35 @@ function Update.getDownloadPath()
     )
 
     return tostring(downloadDir) .. "/ExtensionMaker.ppk"
+end
+
+function Update.getMimeType(path)
+if path == "" or path == nil then
+return false, nil
+end
+
+local ext = path:match("%.([~%.]+)$") or path:match(".ppk$")
+if ext then
+local mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext:lower())
+return true, mime
+else
+return false, nil
+end
+end
+
+function Update.installUpdate(path, onSuccess, onError)
+local file = File(path)
+if not file.exists() then
+onError("Error: File Not Found\nCheck: Download Folder or Try again")
+end
+local success, mime = Update.getMimeType(path)
+if not success then
+onError("Error: File Type Not Supported")
+end
+local uri = this.getUriForFile(file)
+local intent = Intent(Intent.ACTION_VIEW)
+intent.setDataAndType(uri, mime)
+this.startActivity(Intent.createChooser(intent, "Import ExtensionMaker From"))
 end
 
 return Update

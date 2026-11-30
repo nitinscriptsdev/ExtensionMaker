@@ -3,8 +3,8 @@ json = require "cjson"
 
 local constants = {}
 
-constants.APP_VERSION = "1.1-beta.5"
-constants.APP_VERSION_CODE = 6
+constants.APP_VERSION = "1.1-beta.6"
+constants.APP_VERSION_CODE = 7
 
 constants.GEMINI_API_LINK = "https://generativelanguage.googleapis.com"
 constants.GEMINI_API_VERSION = "v1beta"

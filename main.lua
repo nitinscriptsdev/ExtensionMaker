@@ -35,8 +35,17 @@ downloadPath,
 
 function(path)
 
+-- First close main dialog
+dialog.hide()
+
 -- Open downloaded package for import
-service.installApk(downloadPath)
+Update.installUpdate(downloadPath, 
+function()
+-- Do nothing
+end,
+function(error_message)
+App.dialog("Find Error", error_message)
+end)
 end,
 
 function(errorMessage)
