@@ -38,6 +38,9 @@ function(path)
 -- First close main dialog
 dialog.hide()
 
+-- Show Importent Note
+App.dialog("Importent Note", "After the import is complete , please restart your device once!")
+
 -- Open downloaded package for import
 Update.installUpdate(downloadPath, 
 function()
@@ -167,7 +170,7 @@ layout_height="wrap",
 }
 
 
-local dialog = LuaDialog()
+ dialog = LuaDialog()
 dialog.setTitle("ExtensionMaker")
 dialog.setView(loadlayout(layout))
 dialog.setNegativeButton("Close", nil)
