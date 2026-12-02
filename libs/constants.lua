@@ -3,8 +3,8 @@ json = require "cjson"
 
 local constants = {}
 
-constants.APP_VERSION = "1.1-beta.7"
-constants.APP_VERSION_CODE = 8
+constants.APP_VERSION = "1.1"
+constants.APP_VERSION_CODE = 9
 
 constants.GEMINI_API_LINK = "https://generativelanguage.googleapis.com"
 constants.GEMINI_API_VERSION = "v1beta"
@@ -59,7 +59,7 @@ constants.COMMON_GENERATION_PROMPT =
 "32. Do not add explanations after the code.\n" ..
 "33. Do not include phrases such as \"Here is your code\" or \"Here is the extension\".\n" ..
 "34. Make sure the final output is directly usable as an ExtensionMaker-generated extension.\n" ..
-"35. As a developer name add user's, UserName: " .. Storage.get_user_name() or "User" 
+"35. As a developer name add user's, UserName: " .. tostring(Storage.get_user_name()) or "User" 
 
 
 constants.DEFAULT_PROMPT =

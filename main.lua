@@ -195,8 +195,16 @@ copy.onClick = function()
 local text = tostring(code.text)
 App.copyToClipboard(text)
 end
+
+local run = Button()
+run.setText("Run")
+run.onClick = function()
+Validator.run(tostring(code.text))
+end
+
 extensionsList.addView(code)
 extensionsList.addView(copy)
+extensionsList.addView(run)
 end
 
 function cleanResponse(response)
@@ -227,6 +235,8 @@ generateNew.setEnabled(false)
 Api.getGeminiResponse(tostring(prompt), function(message)
 local code = cleanResponse(message)
 local valid, err = Validator.validate(code)
+local isAutoRunEnabled = Storage.get_auto_run()
+
 
 -- Toast message
 Toast.makeText(this,"Processing complete", Toast.LENGTH_LONG).show()
@@ -234,6 +244,11 @@ Toast.makeText(this,"Processing complete", Toast.LENGTH_LONG).show()
 -- Add AI response
 if valid then
 addNew(code)
+
+-- Run automatic
+if isAutoRunEnabled then
+Validator.run(code)
+end
 else
 App.dialog("Find error", tostring(err))
 end
@@ -271,6 +286,8 @@ generateNew.setEnabled(false)
 Api.getGeminiResponse(tostring(prompt), function(message)
 local code = cleanResponse(message)
 local valid, err = Validator.validate(code)
+local isAutoRunEnabled = Storage.get_auto_run()
+
 
 -- Toast message
 Toast.makeText(this, "Processing complete", Toast.LENGTH_LONG).show()
@@ -278,6 +295,10 @@ Toast.makeText(this, "Processing complete", Toast.LENGTH_LONG).show()
 -- Show AI response
 if valid then
 addNew(code)
+
+if isAutoRunEnabled then
+Validator.run(code)
+end
 else
 App.dialog("Find error", tostring(err))
 end

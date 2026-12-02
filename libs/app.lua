@@ -9,6 +9,7 @@ LuaDialog = Import("com.androlua.LuaDialog")
 LinearLayout = Import("android.widget.LinearLayout")
 TextView = Import("android.widget.TextView")
 Button = Import("android.widget.Button")
+CheckBox = Import("android.widget.CheckBox")
 ScrollView = Import("android.widget.ScrollView")
 EditText = Import("android.widget.EditText")
 Constants = require "libs.constants"
@@ -56,9 +57,10 @@ layout_width="fill",
 },
 
 {
-Button,
-id="manageProfileBTN",
-text="Manage Profile",
+CheckBox,
+id="autoRunCB",
+text="AutoRun Mode",
+checked=Storage.get_auto_run() or false,
 layout_width="fill",
 },
 
@@ -78,6 +80,14 @@ dialog.setTitle("ExtensionMaker Settings")
 dialog.setView(loadlayout(layout))
 dialog.setButton("Close", nil)
 dialog.show()
+
+autoRunCB.onClick = function()
+if autoRunCB.isChecked() then
+Storage.save_auto_run(true)
+else
+Storage.save_auto_run(false)
+end
+end
 
 clearAllBTN.onClick = function()
 app.createDialog({

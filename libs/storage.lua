@@ -8,7 +8,21 @@ local CHAT_ID = "Chat_Id"
 local DEVELOPER_NAME = "Developer_Name"
 local PASSWORD = "Developer_Password"
 local APP_ROLE = "App_Role"
+local AUTO_RUN = "Auto_Run"
 local preferences = this.getSharedPreferences(PREF_NAME, 0)
+
+function storage.save_auto_run(state)
+preferences.edit().putBoolean(AUTO_RUN, state).apply()
+end
+
+function storage.get_auto_run()
+return preferences.getBoolean(AUTO_RUN, false)
+end
+
+function storage.has_auto_run()
+local state = storage.get_auto_run()
+return state ~= nil and state ~= ""
+end
 
 function storage.save_app_role(role)
 preferences.edit().putString(APP_ROLE, role).apply()
