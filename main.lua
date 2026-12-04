@@ -129,6 +129,14 @@ layout_height="wrap",
 
 {
 Button,
+id="generateAutoClick",
+text="Generate AutoClick",
+layout_width="fill",
+layout_height="wrap",
+},
+
+{
+Button,
 id="feedbackBTN",
 text="Send Feedback or Suggestions",
 layout_width="fill",
@@ -316,6 +324,50 @@ function(message)
 addNew(message)
 end)
 
+end
+
+function generateAutoClick.onClick()
+local prompt = Constants.COMMON_AUTOCLICK_PROMPT .. "\nJieshuo API\n" .. Constants.JIESHUO_API
+
+-- Toast message
+Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
+
+-- Show generation message
+generationStatus.setText("Generating...")
+
+-- Disable create and generate new buttons
+createBTN.setEnabled(false)
+generateNew.setEnabled(false)
+
+-- Send request to AI
+Api.getGeminiResponse(prompt, function(message)
+local code = cleanResponse(message)
+local valid, err = Validator.validate(code)
+local isAutoRunEnabled = Storage.get_auto_run()
+
+-- Toast message
+Toast.makeText(this, "Processing complete", Toast.LENGTH_LONG).show()
+
+-- Hide generation message
+generationStatus.setText("")
+
+-- disable buttons
+createBTN.setEnabled(true)
+generateNew.setEnabled(true)
+
+if valid then
+addNew(code)
+if isAutoRunEnabled then
+Validator.run(code)
+end
+else
+App.dialog("Find error", err)
+end
+
+end,
+function(tokens)
+addNew(tokens)
+end)
 end
 
 function settingsBTN.onClick()
