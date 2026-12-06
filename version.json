@@ -1,6 +1,6 @@
 {
-  "version": "1.3-beta.1",
-  "versionCode": 11,
-  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.3-beta.1/ExtensionMaker.zip",
+  "version": "1.3-beta.2",
+  "versionCode": 12,
+  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.3-beta.2/ExtensionMaker.zip",
   "notes": "What's New: Improved Error handling & Fix some logical errors"
 }
