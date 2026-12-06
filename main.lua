@@ -43,8 +43,8 @@ App.dialog("Importent Note", "After the import is complete , please restart your
 
 -- Open downloaded package for import
 Update.installUpdate(downloadPath, 
-function()
--- Do nothing
+function(message)
+App.dialog("Updated", message)
 end,
 function(error_message)
 App.dialog("Find Error", error_message)
@@ -215,6 +215,17 @@ extensionsList.addView(copy)
 extensionsList.addView(run)
 end
 
+local function handleGenerationError(message)
+    generationStatus.setText("")
+
+    createBTN.setEnabled(true)
+    generateNew.setEnabled(true)
+    generateAutoClick.setEnabled(true)
+
+    App.dialog("Gemini API Error", tostring(message))
+end
+
+
 function cleanResponse(response)
 if type(response) ~= "string" then
 return ""
@@ -238,6 +249,7 @@ generationStatus.setText("Generating...")
 -- Disable create and generate new buttons
 createBTN.setEnabled(false)
 generateNew.setEnabled(false)
+generateAutoClick.setEnabled(false)
 
 -- Send request to AI
 Api.getGeminiResponse(tostring(prompt), function(message)
@@ -255,7 +267,12 @@ addNew(code)
 
 -- Run automatic
 if isAutoRunEnabled then
-Validator.run(code)
+local success, result = Validator.run(code)
+
+if not success then
+App.dialog("Execution Error", result)
+end
+
 end
 else
 App.dialog("Find error", tostring(err))
@@ -267,11 +284,15 @@ generationStatus.setText("")
 -- Enable create and generate new buttons
 createBTN.setEnabled(true)
 generateNew.setEnabled(true)
+generateAutoClick.setEnabled(true)
 end,
 function(message)
 
 -- Add tokens details
 addNew(message)
+end,
+function(err)
+handleGenerationError(err)
 end)
 end
 
@@ -289,6 +310,7 @@ generationStatus.setText("Generating...")
 -- Disable create and generate new buttons
 createBTN.setEnabled(false)
 generateNew.setEnabled(false)
+generateAutoClick.setEnabled(false)
 
 -- Send response to AI
 Api.getGeminiResponse(tostring(prompt), function(message)
@@ -305,7 +327,12 @@ if valid then
 addNew(code)
 
 if isAutoRunEnabled then
-Validator.run(code)
+local success, result = Validator.run(code)
+
+if not success then
+App.dialog("Execution Error", result)
+end
+
 end
 else
 App.dialog("Find error", tostring(err))
@@ -317,11 +344,15 @@ generationStatus.setText("")
 -- Enable create and generate new buttons
 createBTN.setEnabled(true)
 generateNew.setEnabled(true)
+generateAutoClick.setEnabled(true)
 end,
 function(message)
 
 -- Add tokens details
 addNew(message)
+end,
+function(err)
+handleGenerationError(err)
 end)
 
 end
@@ -335,9 +366,10 @@ Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
 -- Show generation message
 generationStatus.setText("Generating...")
 
--- Disable create and generate new buttons
+-- Disable create, generateNew, AutoClick buttons
 createBTN.setEnabled(false)
 generateNew.setEnabled(false)
+generateAutoClick.setEnabled(false)
 
 -- Send request to AI
 Api.getGeminiResponse(prompt, function(message)
@@ -354,11 +386,17 @@ generationStatus.setText("")
 -- disable buttons
 createBTN.setEnabled(true)
 generateNew.setEnabled(true)
+generateAutoClick.setEnabled(true)
 
 if valid then
 addNew(code)
 if isAutoRunEnabled then
-Validator.run(code)
+local success, result = Validator.run(code)
+
+if not success then
+App.dialog("Execution Error", result)
+end
+
 end
 else
 App.dialog("Find error", err)
@@ -367,6 +405,9 @@ end
 end,
 function(tokens)
 addNew(tokens)
+end,
+function(err)
+handleGenerationError(err)
 end)
 end
 

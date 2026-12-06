@@ -3,26 +3,63 @@ constants = require "libs.constants"
 
 local api = {}
 
-function api.getGeminiResponse(prompt, onSuccess, onTokensDetails)
-local url = constants.GEMINI_API_LINK .. "/" .. constants.GEMINI_API_VERSION .. "/" .. constants.GEMINI_API_MODEL .. ":generateContent"
-local headers = constants.GEMINI_API_HEADERS()
-local JSON_PAYLOAD = constants.GEMINI_API_PAYLOAD(prompt)
+function api.getGeminiResponse(prompt, onSuccess, onTokensDetails, onError)
+    local url = constants.GEMINI_API_LINK .. "/" ..
+        constants.GEMINI_API_VERSION .. "/" ..
+        constants.GEMINI_API_MODEL .. ":generateContent"
 
-Http.post(url, JSON_PAYLOAD, headers, function(status_code, response)
-if status_code == 200 then
-local result = json.decode(response)
+    local headers = constants.GEMINI_API_HEADERS()
+    local payload = constants.GEMINI_API_PAYLOAD(prompt)
 
-if result.candidates and result.candidates[1] and result.candidates[1].content and result.candidates[1].content.parts and result.candidates[1].content.parts[1] then
- onSuccess(result.candidates[1].content.parts[1].text)
-if result.usageMetadata then
-onTokensDetails(result.usageMetadata.totalTokenCount)
-end
-end
-else
-return onSuccess("Error: HTTP status code: " .. tostring(status_code) .. " Response: " .. tostring(response))
-end
-end)
+    local function reportError(message)
+        if type(onError) == "function" then
+            onError(tostring(message))
+        elseif type(onSuccess) == "function" then
+            onSuccess("Error: " .. tostring(message))
+        end
+    end
 
+    Http.post(url, payload, headers, function(status_code, response)
+
+        if status_code ~= 200 then
+            reportError(
+                "HTTP status: " .. tostring(status_code) ..
+                "\nResponse: " .. tostring(response)
+            )
+            return
+        end
+
+        local success, result = pcall(json.decode, response)
+
+        if not success then
+            reportError("Invalid JSON response: " .. tostring(result))
+            return
+        end
+
+        local candidate = result.candidates
+            and result.candidates[1]
+
+        local parts = candidate
+            and candidate.content
+            and candidate.content.parts
+
+        local text = parts and parts[1] and parts[1].text
+
+        if type(text) ~= "string" or text == "" then
+            reportError("Gemini returned no generated text.")
+            return
+        end
+
+        if type(onSuccess) == "function" then
+            onSuccess(text)
+        end
+
+        local usage = result.usageMetadata
+
+        if usage and type(onTokensDetails) == "function" then
+            onTokensDetails(usage.totalTokenCount)
+        end
+    end)
 end
 
 function api.sendFeedback(message, onSuccess, onError)

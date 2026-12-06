@@ -3,6 +3,7 @@ Environment = Import("android.os.Environment")
 Intent = Import("android.content.Intent")
 File = Import("java.io.File")
 MimeTypeMap = Import("android.webkit.MimeTypeMap")
+ZipUtil = Import("com.androlua.ZipUtil")
 
 local Update = {}
 
@@ -140,8 +141,27 @@ function Update.getDownloadPath()
         Environment.DIRECTORY_DOWNLOADS
     )
 
-    return tostring(downloadDir) .. "/ExtensionMaker.ppk"
+    return tostring(downloadDir) .. "/ExtensionMaker.zip"
 end
+
+-- Extract ZIP file
+function Update.installUpdate(path, onSuccess, onError)
+local file = File(path)
+if not file.exists() then
+return onError("ExtensionMaker Error: File Not Found")
+end
+
+local output = tostring(constants.EXTRACTION_PATH) 
+local success = ZipUtil.unzip(path, output)
+
+if success then
+onSuccess("Extracted Successfully!")
+else
+onError("Extraction Failed.")
+end
+
+end
+
 
 function Update.getMimeType(path)
 if path == "" or path == nil then
@@ -157,7 +177,7 @@ return false, nil
 end
 end
 
-function Update.installUpdate(path, onSuccess, onError)
+function Update.shareUpdate(path, onSuccess, onError)
 local file = File(path)
 if not file.exists() then
 onError("Error: File Not Found\nCheck: Download Folder or Try again")

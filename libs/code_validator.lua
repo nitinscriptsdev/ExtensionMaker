@@ -1,12 +1,22 @@
 local validator = {}
 
 function validator.run(code)
-local fn, err = load(code)
-
-if fn then
-fn()
+if type(code) ~= "string" or code == "" then
+return false, "Code is empty."
 end
 
+local fn, err = load(code)
+
+if not fn then
+return false, tostring(err)
+end
+local success, result = pcall(fn)
+
+if not success then
+return false, tostring(result)
+end
+
+return true, result
 end
 
 function validator.validate(code)
