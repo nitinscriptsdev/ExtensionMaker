@@ -1,6 +1,6 @@
 {
-  "version": "1.4",
-  "versionCode": 13,
-  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.4/ExtensionMaker.ppk",
+  "version": "1.5",
+  "versionCode": 14,
+  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.5/ExtensionMaker.ppk",
   "notes": "What's New: Improved Error handling & Fix some logical errors"
 }
