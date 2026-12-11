@@ -3,14 +3,27 @@ json = require "cjson"
 
 local constants = {}
 
-constants.APP_VERSION = "1.5-beta.1"
-constants.APP_VERSION_CODE = 15
+constants.APP_VERSION = "1.6"
+constants.APP_VERSION_CODE = 16
 
 constants.GEMINI_API_LINK = "https://generativelanguage.googleapis.com"
 constants.GEMINI_API_VERSION = "v1beta"
 constants.GEMINI_API_MODEL = "models/gemini-3.5-flash"
 constants.GEMINI_API_KEY = Storage.get_api_key()
 constants.EXTRACTION_PATH = "/sdcard/解说/Plugins/ExtensionMaker"
+constants.SDCARD_JIESHUO_FOLDER = "/sdcard/解说"
+constants.STORAGE_JIESHUO_FOLDER = "/storage/emulated/0/解说"
+constants.STORAGE_JIESHUO_PLUGINS_FOLDER = "/storage/emulated/0/解说/Plugins"
+constants.SDCARD_JIESHUO_PLUGINS_FOLDER = "/sdcard/解说/Plugins"
+constants.STORAGE_EXTENSIONMAKER_FOLDER = "/storage/emulated/0/解说/Plugins/ExtensionMaker"
+constants.SDCARD_EXTENSIONMAKER_FOLDER = "/sdcard/解说/Plugins/ExtensionMaker"
+
+
+
+
+
+
+
 
 constants.COMMON_AUTOCLICK_PROMPT = [[
 Role: You are an AI programming assistant tasked with generating Jieshuo screen reader automatic click functions for mobile applications based on specified user requirements.

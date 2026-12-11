@@ -168,7 +168,7 @@ if path == "" or path == nil then
 return false, nil
 end
 
-local ext = path:match("%.([~%.]+)$") or path:match(".ppk$")
+local ext = path:match("%.([~%.]+)$") or path:match(".zip$")
 if ext then
 local mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext:lower())
 return true, mime

@@ -16,6 +16,7 @@ Constants = require "libs.constants"
 Build = Import("android.os.Build")
 Storage = require "libs.storage"
 Api = require "libs.api"
+JSON = require "cjson"
 
 local app = {}
 
@@ -65,6 +66,62 @@ layout_width="fill",
 },
 
 {
+CheckBox,
+id="checkUpdateCB",
+text="Automatically Check for Updates to ExtensionMaker",
+checked=Storage.get_check_update(),
+layout_width="fill",
+},
+
+{
+Button,
+id="extensionMakerDetailsBTN",
+text="ExtensionMaker Details",
+layout_width="fill",
+layout_height="wrap",
+enabled=true,
+},
+
+
+{
+TextView,
+text="Contact With Us",
+layout_width="fill",
+layout_height="wrap",
+},
+
+{
+Button,
+id="joinWhatsAppGroupBTN",
+text="Join WhatsApp Group",
+layout_width="fill",
+layout_height="wrap",
+},
+
+{
+Button,
+id="joinTelegramChannelBTN",
+text="Join Telegram Channel",
+layout_width="fill",
+layout_height="wrap",
+},
+
+{
+Button,
+id="subscribeYoutubeChannelBTN",
+text="Subscribe YouTube Channel",
+layout_width="fill",
+layout_height="wrap",
+},
+
+{
+TextView,
+text="Data Options",
+layout_width="fill",
+layout_height="wrap",
+},
+
+{
 Button,
 id="clearAllBTN",
 text="Delete All Data",
@@ -75,17 +132,25 @@ layout_width="fill",
 },
 }
 
-local dialog = LuaDialog()
-dialog.setTitle("ExtensionMaker Settings")
-dialog.setView(loadlayout(layout))
-dialog.setButton("Close", nil)
-dialog.show()
+local setting_dialog = LuaDialog()
+setting_dialog.setTitle("ExtensionMaker Settings")
+setting_dialog.setView(loadlayout(layout))
+setting_dialog.setButton("Close", nil)
+setting_dialog.show()
 
 autoRunCB.onClick = function()
 if autoRunCB.isChecked() then
 Storage.save_auto_run(true)
 else
 Storage.save_auto_run(false)
+end
+end
+
+checkUpdateCB.onClick=function()
+if checkUpdateCB.isChecked() then
+Storage.save_check_update(true)
+else
+Storage.save_check_update(false)
 end
 end
 
@@ -104,6 +169,52 @@ negativeButtonFunction=function()
 end
 })
 end
+
+-- listener of joinWhatsAppGroupBTN button
+joinWhatsAppGroupBTN.onClick = function()
+-- First Hide Dialog
+setting_dialog.hide()
+-- Then Hide Main Dialog
+dialog.hide()
+local link = "https://chat.whatsapp.com/EBtYCDqVqOe1lwrDgf0vej?s=cl&p=a&iam=2"
+app.openURL(link, function(err)
+app.dialog("Find Error", err)
+end)
+end
+
+joinTelegramChannelBTN.onClick = function()
+-- First Hide Dialog
+setting_dialog.hide()
+-- Then Hide Main Dialog
+dialog.hide()
+
+local link = "https://t.me/jieshuoresources"
+app.openURL(link, function(err)
+app.dialog("Find Error", err)
+end)
+end
+
+subscribeYoutubeChannelBTN.onClick = function()
+-- First Hide Dialog
+setting_dialog.hide()
+-- Then Hide Main Dialog
+dialog.hide()
+
+local link = "https://youtube.com/@accessibletechguide?si=tOd3vFSV_wiRH_fI"
+app.openURL(link, function(err)
+app.dialog("Find Error", err)
+end)
+end
+
+extensionMakerDetailsBTN.onClick = function()
+local details = io.open(Constants.SDCARD_EXTENSIONMAKER_FOLDER.."/version.json", "r")
+local read_data = details:read("a*")
+local content = JSON.decode(read_data)
+details.close()
+
+app.dialog("ExtensionMaker Details", string.format("ApplicationName: %s\nVersion: %s\nWhat's New: %s\nCreated by: %s", content.appname, content.version, content.notes, content.developer))
+end
+
 
 end
 
@@ -150,8 +261,8 @@ luaDialog.setButton("OK", nil)
 luaDialog.show()
 end
 
-function app.sendFeedback(onError)
-local url = Uri.parse("https://wa.me/message/BCZXZJR62L25D1")
+function app.openURL(URL, onError)
+local url = Uri.parse(URL)
 local ok, err = pcall(function()
 local intent = Intent(Intent.ACTION_VIEW, url)
 this.startActivity(intent)

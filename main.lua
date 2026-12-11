@@ -14,6 +14,8 @@ Update = require "libs.update"
 Validator = require "libs.code_validator"
 
 
+
+if Storage.has_check_update() then
 -- Check for update
 Update.checkForUpdate(
 "https://raw.githubusercontent.com/nitinscriptsdev/ExtensionMaker/main/version.json",
@@ -75,6 +77,7 @@ function(errorMessage)
 -- Ignore update-check errors for now
 end
 )
+end
 
 -- Show ExtensionMaker setup screen
  local app_role = Storage.has_app_role()
@@ -185,7 +188,7 @@ dialog.setNegativeButton("Close", nil)
 dialog.show()
 
 function feedbackBTN.onClick()
-App.sendFeedback(function(err)
+App.openURL("https://wa.me/message/BCZXZJR62L25D1", function(err)
 if err then
 App.dialog("Error", err)
 end
@@ -237,69 +240,115 @@ response = response:gsub("%s*```%s*$", "")
 return response
 end
 
+
 function generateNew.onClick()
-local prompt = Constants.DEFAULT_PROMPT
+    local prompt = Constants.DEFAULT_PROMPT
+    local maxAttempts = 3
+    local attempt = 0
 
--- Toast message
-Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
+    Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
 
--- Show generation message
-generationStatus.setText("Generating...")
+    generationStatus.setText("Generating...")
 
--- Disable create and generate new buttons
-createBTN.setEnabled(false)
-generateNew.setEnabled(false)
-generateAutoClick.setEnabled(false)
+    createBTN.setEnabled(false)
+    generateNew.setEnabled(false)
+    generateAutoClick.setEnabled(false)
 
--- Send request to AI
-Api.getGeminiResponse(tostring(prompt), function(message)
-local code = cleanResponse(message)
-local valid, err = Validator.validate(code)
-local isAutoRunEnabled = Storage.get_auto_run()
+    local function requestGeneration()
 
+        attempt = attempt + 1
 
--- Toast message
-Toast.makeText(this,"Processing complete", Toast.LENGTH_LONG).show()
+        Api.getGeminiResponse(
+            tostring(prompt),
 
--- Add AI response
-if valid then
-addNew(code)
+            function(message)
 
--- Run automatic
-if isAutoRunEnabled then
-local success, result = Validator.run(code)
+                local code = cleanResponse(message)
+                local valid, err = Validator.validate(code)
+                local isAutoRunEnabled = Storage.get_auto_run()
 
-if not success then
-App.dialog("Execution Error", result)
+                Toast.makeText(
+                    this,
+                    "Processing complete",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                if valid then
+
+                    if isAutoRunEnabled then
+                        local success, result = Validator.run(code)
+                        if not success then
+                            valid = false
+                            err = result
+                        end
+                    end
+                end
+
+                if not valid then
+
+                    if attempt < maxAttempts then
+
+                        Toast.makeText(
+                            this,
+                            "Generating again...",
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                        requestGeneration()
+                        return
+
+                    else
+                        generationStatus.setText("")
+
+                        createBTN.setEnabled(true)
+                        generateNew.setEnabled(true)
+                        generateAutoClick.setEnabled(true)
+
+                        App.dialog(
+                            "Generation Failed",
+                            "Maximum attempts reached.\n\nError: "
+                            .. tostring(err)
+                        )
+
+                        return
+                    end
+
+                end
+
+                addNew(code)
+
+                generationStatus.setText("")
+
+                createBTN.setEnabled(true)
+                generateNew.setEnabled(true)
+                generateAutoClick.setEnabled(true)
+
+            end,
+
+            function(message)
+                addNew(message)
+            end,
+
+            function(err)
+                handleGenerationError(err)
+            end
+        )
+
+    end
+
+    requestGeneration()
 end
 
-end
-else
-App.dialog("Find error", tostring(err))
-end
-
--- Hide generation status
-generationStatus.setText("")
-
--- Enable create and generate new buttons
-createBTN.setEnabled(true)
-generateNew.setEnabled(true)
-generateAutoClick.setEnabled(true)
-end,
-function(message)
-
--- Add tokens details
-addNew(message)
-end,
-function(err)
-handleGenerationError(err)
-end)
-end
 
 function createBTN.onClick()
 local user_request = tostring(creationET.text)
 local system_prompt = Constants.DEFAULT_CREATION_PROMPT
 local prompt = system_prompt .. user_request
+local maxAttempts = 3
+local attempt = 0
+
+local function requestGeneration()
+attempt=attempt+1
 
 -- Toast message
 Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
@@ -318,25 +367,24 @@ local code = cleanResponse(message)
 local valid, err = Validator.validate(code)
 local isAutoRunEnabled = Storage.get_auto_run()
 
-
--- Toast message
-Toast.makeText(this, "Processing complete", Toast.LENGTH_LONG).show()
-
 -- Show AI response
 if valid then
-addNew(code)
-
 if isAutoRunEnabled then
 local success, result = Validator.run(code)
-
 if not success then
-App.dialog("Execution Error", result)
+valid=false
+err=result
+end
+end
 end
 
+if not valid then
+if attempt <= maxAttempts then
+requestGeneration()
+Toast.makeText(this, "Generating Again...", Toast.LENGTH_LONG).show()
+return
 end
 else
-App.dialog("Find error", tostring(err))
-end
 
 -- Hide generation status
 generationStatus.setText("")
@@ -345,6 +393,10 @@ generationStatus.setText("")
 createBTN.setEnabled(true)
 generateNew.setEnabled(true)
 generateAutoClick.setEnabled(true)
+
+-- Add response
+addNew(code)
+end
 end,
 function(message)
 
@@ -354,11 +406,18 @@ end,
 function(err)
 handleGenerationError(err)
 end)
+end
 
+requestGeneration()
 end
 
 function generateAutoClick.onClick()
 local prompt = Constants.COMMON_AUTOCLICK_PROMPT .. "\nJieshuo API\n" .. Constants.JIESHUO_API
+local maxAttempts = 3
+local attempt = 0
+
+local function requestGeneration()
+attempt=attempt+1
 
 -- Toast message
 Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
@@ -377,6 +436,27 @@ local code = cleanResponse(message)
 local valid, err = Validator.validate(code)
 local isAutoRunEnabled = Storage.get_auto_run()
 
+if valid then
+if isAutoRunEnabled then
+local success, result = Validator.run(code)
+if not success then
+valid=false
+err=result
+end
+end
+end
+
+if not valid then
+if attempt <= maxAttempts then
+Toast.makeText(this, "Generating again...", Toast.LENGTH_LONG).show()
+requestGeneration()
+return
+end
+else
+
+
+addNew(code)
+
 -- Toast message
 Toast.makeText(this, "Processing complete", Toast.LENGTH_LONG).show()
 
@@ -387,21 +467,7 @@ generationStatus.setText("")
 createBTN.setEnabled(true)
 generateNew.setEnabled(true)
 generateAutoClick.setEnabled(true)
-
-if valid then
-addNew(code)
-if isAutoRunEnabled then
-local success, result = Validator.run(code)
-
-if not success then
-App.dialog("Execution Error", result)
 end
-
-end
-else
-App.dialog("Find error", err)
-end
-
 end,
 function(tokens)
 addNew(tokens)
@@ -409,6 +475,8 @@ end,
 function(err)
 handleGenerationError(err)
 end)
+end
+requestGeneration()
 end
 
 function settingsBTN.onClick()

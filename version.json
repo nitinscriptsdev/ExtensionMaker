@@ -1,6 +1,9 @@
 {
-  "version": "1.5-beta.1",
-  "versionCode": 15,
-  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.5-beta.1/ExtensionMaker.ppk",
-  "notes": "What's New: Improved Error handling & Fix some logical errors"
+  "appname": "ExtensionMaker",
+  "androluaVersion": "V5.3",
+  "version": "1.6",
+  "versionCode": 16,
+  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.6/ExtensionMaker.ppk",
+  "notes": "Extension Maker Update: Enhanced AI generation with recursive error handling, improved stability, and new features.\n- AI generation now automatically retries on errors for all generation modes (Generate New, Automatically, Create).\n- Added update checking feature: users can toggle automatic update checks.\n- New "Contact Us" and "More Information" sections for easier support and details.\n- Improved settings adjustment and overall extension stability.",
+  "developer": "NitinScripts"
 }
