@@ -141,11 +141,19 @@ function Update.getDownloadPath()
         Environment.DIRECTORY_DOWNLOADS
     )
 
-    return tostring(downloadDir) .. "/ExtensionMaker.zip"
+    return tostring(downloadDir) .. "/ExtensionMaker.ppk"
+end
+
+function Update.deleteCurrent()
+local folder = File(Constants.STORAGE_EXTENSIONMAKER_FOLDER)
+if folder.exists() then
+folder.delete()
+end
 end
 
 -- Extract ZIP file
 function Update.installUpdate(path, onSuccess, onError)
+Update.deleteCurrent()    -- Delete first
 local file = File(path)
 if not file.exists() then
 return onError("ExtensionMaker Error: File Not Found")

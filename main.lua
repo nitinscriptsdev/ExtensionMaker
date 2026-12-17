@@ -12,6 +12,7 @@ Api = require "libs.api"
 Constants = require "libs.constants"
 Update = require "libs.update"
 Validator = require "libs.code_validator"
+Save = require "libs.save"
 
 
 
@@ -213,9 +214,23 @@ run.onClick = function()
 Validator.run(tostring(code.text))
 end
 
+local save = Button()
+save.setText("Save")
+save.onClick = function()
+Save.saveProject(tostring(code.text),
+function(saved)
+App.dialog("Success Message", saved)
+end,
+function(err)
+App.dialog("Find Error", err)
+end)
+end
+
+
 extensionsList.addView(code)
 extensionsList.addView(copy)
 extensionsList.addView(run)
+extensionsList.addView(save)
 end
 
 local function handleGenerationError(message)
@@ -325,8 +340,8 @@ function generateNew.onClick()
 
             end,
 
-            function(message)
-                addNew(message)
+            function(tokens)
+-- Currently do nothing
             end,
 
             function(err)
@@ -352,6 +367,8 @@ attempt=attempt+1
 
 -- Toast message
 Toast.makeText(this, "Processing start", Toast.LENGTH_LONG).show()
+
+addNew(tostring(user_request))
 
 -- Show generation message
 generationStatus.setText("Generating...")
@@ -394,14 +411,15 @@ createBTN.setEnabled(true)
 generateNew.setEnabled(true)
 generateAutoClick.setEnabled(true)
 
+-- Clear text box
+creationET.setText("")
+
 -- Add response
 addNew(code)
 end
 end,
-function(message)
-
--- Add tokens details
-addNew(message)
+function(tokens)
+-- Currently do nothing
 end,
 function(err)
 handleGenerationError(err)
@@ -470,7 +488,7 @@ generateAutoClick.setEnabled(true)
 end
 end,
 function(tokens)
-addNew(tokens)
+-- Currently do nothing
 end,
 function(err)
 handleGenerationError(err)
