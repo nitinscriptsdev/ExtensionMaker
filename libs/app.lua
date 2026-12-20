@@ -74,6 +74,14 @@ layout_width="fill",
 },
 
 {
+CheckBox,
+id="automaticProjectNamingCB",
+text="Automatic project naming (Save does not ask for a name)",
+checked=Storage.getAutomaticProjectNaming(),
+layout_width="fill",
+},
+
+{
 Button,
 id="extensionMakerDetailsBTN",
 text="ExtensionMaker Details",
@@ -151,6 +159,14 @@ if checkUpdateCB.isChecked() then
 Storage.save_check_update(true)
 else
 Storage.save_check_update(false)
+end
+end
+
+automaticProjectNamingCB.onClick = function()
+if automaticProjectNamingCB.isChecked() then
+Storage.setAutomaticProjectNaming(true)
+else
+Storage.setAutomaticProjectNaming(false)
 end
 end
 

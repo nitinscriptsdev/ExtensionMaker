@@ -10,7 +10,22 @@ local PASSWORD = "Developer_Password"
 local APP_ROLE = "App_Role"
 local AUTO_RUN = "Auto_Run"
 local CHECK_UPDATE = "Check_Update"
+local AUTOMATIC_PROJECT_NAMING = "Automatic_Project_Naming"
 local preferences = this.getSharedPreferences(PREF_NAME, 0)
+
+function storage.setAutomaticProjectNaming(state)
+preferences.edit().putBoolean(AUTOMATIC_PROJECT_NAMING, state).apply()
+end
+
+function storage.getAutomaticProjectNaming()
+return preferences.getBoolean(AUTOMATIC_PROJECT_NAMING, false)
+end
+
+function storage.useAutomaticProjectNaming()
+local state = storage.getAutomaticProjectNaming()
+return state~=nil and state~=""
+end
+
 
 function storage.save_check_update(state)
 preferences.edit().putBoolean(CHECK_UPDATE, state).apply()

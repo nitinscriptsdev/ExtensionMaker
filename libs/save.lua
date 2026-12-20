@@ -6,10 +6,44 @@ EditText=Import("android.widget.EditText")
 LinearLayout = Import("android.widget.LinearLayout")
 App=require "libs.app"
 Constants=require "libs.constants"
+Storage = require "libs.storage"
 
 local Save = {}
 
+function Save.make_auto_name()
+local default_name = "Project"
+local num = 1
+local complete_name = default_name..num
+local complete_path = Save.getPath(complete_name)
+
+while File(complete_path).exists() do
+num = num + 1
+ complete_name = default_name..num
+ complete_path = Save.getPath(complete_name)
+
+if num >= 50 then break end
+end
+
+return complete_name
+end
+
 function Save.saveProject(code, onSuccess, onError)
+local project_name = ""
+
+if Storage.useAutomaticProjectNaming() then
+project_name = Save.make_auto_name()
+local success, err = Save.saveThis(project_name, code)
+
+if success then
+onSuccess("Project Saved Successfully")
+else
+onError("Error: "..tostring(err))
+end
+
+return
+end
+
+
 local layout = {
 LinearLayout,
 orientation="vertical",
@@ -25,14 +59,14 @@ local dialog=LuaDialog()
 dialog.setTitle("Save Project")
 dialog.setView(loadlayout(layout))
 dialog.setPositiveButton("Save", function()
-local name = tostring(projectNameET.text)
+project_name = tostring(projectNameET.text)
 
-if name == nil or name == "" then
+if project_name == nil or project_name == "" then
 onError("Enter Project Name")
 return
 end
 
-local success, err = Save.saveThis(name, code)
+local success, err = Save.saveThis(project_name, code)
 
 if success then
 onSuccess("Project Saved Successfully")
@@ -64,6 +98,7 @@ return true, "Project Save Successfully!"
 end
 end
 end
+return false, "This project is already exists"
 end
 
 function Save.createProjectFiles(rootPath, code)
