@@ -89,7 +89,7 @@ App.show_role_selection(function(selected)
 if selected == "User" then
 Account.setupUserProfile()
 elseif selected == "Developer" then
-Account.add_developer_profile()
+Account.setupDeveloperProfile()
 end
 end)
 return
@@ -257,7 +257,7 @@ end
 
 
 function generateNew.onClick()
-    local prompt = Constants.DEFAULT_PROMPT
+    local prompt = Constants.renderPrompt(Constants.DEFAULT_PROMPT)
     local maxAttempts = 3
     local attempt = 0
 
@@ -357,7 +357,7 @@ end
 
 function createBTN.onClick()
 local user_request = tostring(creationET.text)
-local system_prompt = Constants.DEFAULT_CREATION_PROMPT
+local system_prompt = Constants.renderPrompt(Constants.DEFAULT_CREATION_PROMPT)
 local prompt = system_prompt .. user_request
 local maxAttempts = 3
 local attempt = 0

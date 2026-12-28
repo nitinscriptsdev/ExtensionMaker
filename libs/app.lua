@@ -58,6 +58,13 @@ layout_width="fill",
 },
 
 {
+Button,
+id="editProfileBTN",
+text=string.format("Edit %s profile", role),
+layout_width="fill",
+},
+
+{
 CheckBox,
 id="autoRunCB",
 text="AutoRun Mode",
@@ -145,6 +152,14 @@ setting_dialog.setTitle("ExtensionMaker Settings")
 setting_dialog.setView(loadlayout(layout))
 setting_dialog.setButton("Close", nil)
 setting_dialog.show()
+
+editProfileBTN.onClick=function()
+if role == "User" then
+Account.setupUserProfile()
+elseif role == "Developer" then
+Account.setupDeveloperProfile()
+end
+end
 
 autoRunCB.onClick = function()
 if autoRunCB.isChecked() then

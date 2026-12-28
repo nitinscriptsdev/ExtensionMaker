@@ -1,17 +1,53 @@
+Constants = require "libs.constants"
+local json = require "cjson"
+
 storage = {}
 
-local PREF_NAME = "Extension_Maker"
-local USER_NAME = "User_Name"
-local API_KEY = "Api_Key"
+local PREF_NAME = "EXTENSIONMAKER"
+local PROVIDER = "SELECTED_PROVIDER"
+local USER_NAME = "USER_NAME"
+local API_KEY = "API_KEY"
+local MODEL="SELECTED_MODEL"
 local BOT_TOKEN = "Bot_Token"
 local CHAT_ID = "Chat_Id"
 local DEVELOPER_NAME = "Developer_Name"
 local PASSWORD = "Developer_Password"
-local APP_ROLE = "App_Role"
-local AUTO_RUN = "Auto_Run"
-local CHECK_UPDATE = "Check_Update"
-local AUTOMATIC_PROJECT_NAMING = "Automatic_Project_Naming"
+local APP_ROLE = "APP_ROLE"
+local AUTO_RUN = "AUTO_RUN"
+local CHECK_UPDATE = "CHECK_UPDATE"
+local AUTOMATIC_PROJECT_NAMING = "AUTOMATIC_PROJECT_NAMING"
 local preferences = this.getSharedPreferences(PREF_NAME, 0)
+
+function storage.setSelectedProvider(provider)
+local p = Constants.PROVIDERS[tostring(provider)]
+if p ~= nil then
+preferences.edit().putString(PROVIDER, json.encode(p)).apply()
+end
+end
+
+function storage.getSelectedProvider()
+local p = preferences.getString(PROVIDER, "{}")
+return json.decode(p)
+end
+
+function storage.hasSelectedProvider()
+local provider = storage.getSelectedProvider()
+return provider ~= nil and provider ~= "{}"
+end
+
+
+function storage.setSelectedModel(model)
+preferences.edit().putString(MODEL, model).apply()
+end
+
+function storage.getSelectedModel()
+return preferences.getString(MODEL, nil)
+end
+
+function storage.hasSelectedModel()
+local model = storage.getSelectedModel()
+return model~=nil and model~=""
+end
 
 function storage.setAutomaticProjectNaming(state)
 preferences.edit().putBoolean(AUTOMATIC_PROJECT_NAMING, state).apply()

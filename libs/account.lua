@@ -3,6 +3,8 @@ TextView = Import("android.widget.TextView")
 LuaDialog = Import("com.androlua.LuaDialog")
 EditText = Import("android.widget.EditText")
 View = Import("android.view.View")
+Spinner=Import("android.widget.Spinner")
+ArrayAdapter=Import("android.widget.ArrayAdapter")
 LinearLayout = Import("android.widget.LinearLayout")
 Button = Import("android.widget.Button")
 ScrollView = Import("android.widget.ScrollView")
@@ -10,7 +12,7 @@ Toast = Import("android.widget.Toast")
 Storage = require "libs.storage"
 account = {}
 
-function account.add_developer_profile()
+function account.setupDeveloperProfile()
 local layout = {
 LinearLayout,
 orientation="vertical",
@@ -134,6 +136,9 @@ dlg.show()
 end
 
 function account.setupUserProfile()
+local providers = Constants.PROVIDER_ORDER
+local selectedProviderIs
+
 local layout = {
 LinearLayout,
 orientation="vertical",
@@ -141,44 +146,77 @@ layout_width="fill",
 layout_height="fill",
 
 {
+ScrollView,
+id="scroll",
+layout_width="fill",
+
+{
+LinearLayout,
+orientation=1,
+id="userProfileOptionsList",
+
+{
 TextView,
 id="userNameTV",
 text="Enter unique user name",
-layout_width="fill",
 },
 
 {
 EditText,
 id="userNameET",
 hint="UserName",
-layout_width="fill",
+},
+
+{
+TextView,
+text="Which provider do you like to use? choose below",
+},
+
+{
+Spinner,
+id="providerDB",
+},
+
+{
+TextView,
+id="aiModelTV",
+text="Which Gemini Model do you like to use? type below",
+},
+
+{
+EditText,
+id="aiModelET",
+text=Storage.getSelectedModel(),
+hint="Enter Gemini Model",
 },
 
 {
 TextView,
 id="apiKeyTV",
 text="Enter Gemini APIKey",
-layout_width="fill",
 },
 
 {
 EditText,
 id="api_key",
 hint = "APIKey",
-gravity = "center",
-layout_width="fill",
+},
+},
 },
 }
 
 local dlg = LuaDialog()
 dlg.setTitle("Setup User Profile")
-dlg.setView(loadlayout	(layout))
+dlg.setView(loadlayout(layout))
 dlg.setPositiveButton("Save", function()
-local name = userNameET.text
+local name = tostring(userNameET.text)
+local provider = selectedProviderIs
+local model = tostring(aiModelET.text)
 local apikey = tostring(api_key.text)
 
-if name ~= nil and name ~= "" and apikey ~= nil and apikey ~= "" then
+if name ~= nil and name ~= "" and model ~= nil and model ~= "" and apikey ~= nil and apikey ~= "" then
 Storage.save_user_name(name)
+Storage.setSelectedModel(model)
 Storage.save_api_key(apikey)
 Storage.save_app_role("User")
 dlg.hide()
@@ -188,6 +226,16 @@ end
 end)
 dlg.setNegativeButton("Cancel", nil)
 dlg.show()
+
+local adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, providers)
+adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+providerDB.setAdapter(adapter)
+
+providerDB.onItemSelected=function(parent, view, index, id)
+local providername = providers[index+1]
+Storage.setSelectedProvider(tostring(providername))
+end
+
 end
 
 
