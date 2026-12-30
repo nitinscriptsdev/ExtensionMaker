@@ -136,8 +136,23 @@ dlg.show()
 end
 
 function account.setupUserProfile()
-local providers = Constants.PROVIDER_ORDER
-local selectedProviderIs
+local providerIds = Constants.PROVIDER_ORDER
+local labels = {}
+local selectedIndex = 0
+
+local saved = Storage.getSelectedProvider()
+local savedName = nil
+if type(saved) == "table" then
+savedName = saved.name
+end
+
+for i, pid in ipairs(providerIds) do
+local p = Constants.PROVIDERS[pid]
+labels[i] = p and p.name or pid
+if savedName ~= nil and p ~= nil and p.name == savedName then
+selectedIndex = i - 1
+end
+end
 
 local layout = {
 LinearLayout,
@@ -164,6 +179,7 @@ text="Enter unique user name",
 {
 EditText,
 id="userNameET",
+text=Storage.get_user_name(),
 hint="UserName",
 },
 
@@ -180,25 +196,26 @@ id="providerDB",
 {
 TextView,
 id="aiModelTV",
-text="Which Gemini Model do you like to use? type below",
+text="Which model do you like to use? type below",
 },
 
 {
 EditText,
 id="aiModelET",
 text=Storage.getSelectedModel(),
-hint="Enter Gemini Model",
+hint="Enter model name",
 },
 
 {
 TextView,
 id="apiKeyTV",
-text="Enter Gemini APIKey",
+text="Enter API key",
 },
 
 {
 EditText,
 id="api_key",
+text=Storage.get_api_key(),
 hint = "APIKey",
 },
 },
@@ -208,14 +225,32 @@ hint = "APIKey",
 local dlg = LuaDialog()
 dlg.setTitle("Setup User Profile")
 dlg.setView(loadlayout(layout))
+
+local adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
+adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+providerDB.setAdapter(adapter)
+
+providerDB.setSelection(selectedIndex)
+
+providerDB.onItemSelected=function(parent, view, index, id)
+local pid = providerIds[index + 1]
+local p = pid and Constants.PROVIDERS[pid]
+if p ~= nil then
+aiModelET.setText(p.default_model)
+end
+end
+
 dlg.setPositiveButton("Save", function()
 local name = tostring(userNameET.text)
-local provider = selectedProviderIs
 local model = tostring(aiModelET.text)
 local apikey = tostring(api_key.text)
 
-if name ~= nil and name ~= "" and model ~= nil and model ~= "" and apikey ~= nil and apikey ~= "" then
+local position = providerDB.getSelectedItemPosition()
+local pid = providerIds[position + 1]
+
+if name ~= nil and name ~= "" and model ~= nil and model ~= "" and apikey ~= nil and apikey ~= "" and pid ~= nil then
 Storage.save_user_name(name)
+Storage.setSelectedProvider(pid)
 Storage.setSelectedModel(model)
 Storage.save_api_key(apikey)
 Storage.save_app_role("User")
@@ -226,15 +261,6 @@ end
 end)
 dlg.setNegativeButton("Cancel", nil)
 dlg.show()
-
-local adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, providers)
-adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-providerDB.setAdapter(adapter)
-
-providerDB.onItemSelected=function(parent, view, index, id)
-local providername = providers[index+1]
-Storage.setSelectedProvider(tostring(providername))
-end
 
 end
 

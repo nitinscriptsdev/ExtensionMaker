@@ -304,4 +304,15 @@ onError("Error: "..tostring(err))
 end
 end
 
+ function app.getTemplates(onComplete)
+local file = io.open(Constants.SDCARD_EXTENSIONMAKER_FOLDER.."/assets/templates.json", "r")
+if file then
+local readAll = file:read("a*")
+file:close()
+onComplete(true, JSON.decode(readAll))
+else
+onComplete(false, "Null")
+end
+end
+
 return app

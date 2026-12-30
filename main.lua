@@ -2,6 +2,8 @@ Import = require "import"
 LinearLayout = Import("android.widget.LinearLayout")
 TextView = Import("android.widget.TextView")
 Button = Import("android.widget.Button")
+Spinner=Import("android.widget.Spinner")
+ArrayAdapter=Import("android.widget.ArrayAdapter")
 ScrollView = Import("android.widget.ScrollView")
 Toast = Import("android.widget.Toast")
 EditText = Import("android.widget.EditText")
@@ -13,6 +15,7 @@ Constants = require "libs.constants"
 Update = require "libs.update"
 Validator = require "libs.code_validator"
 Save = require "libs.save"
+json=require "cjson"
 
 
 
@@ -114,6 +117,12 @@ orientation="vertical",
 EditText,
 id="creationET",
 hint="What do you want to get created? ",
+},
+
+{
+Spinner,
+id="templatesDB",
+    contentDescription="Templates",
 },
 
 {
@@ -500,4 +509,27 @@ end
 function settingsBTN.onClick()
 App.showSettingsScreen()
 end
+
+-- Store Templates Hear
+local templates={}
+
+App.getTemplates(function(status, data)
+    if status and type(data) == "table" then
+templates=data
+local adapter=ArrayAdapter(this, android.R.layout.simple_spinner_item, templates)
+adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+templatesDB.setAdapter(adapter)
+else
+table.insert(templates,data)
+end
+end)
+
+templatesDB.onItemSelected=function(parent, view, index, id)
+local position=index+1
+local templat=templates[position]
+creationET.setText(tostring(templat))
+Toast.makeText(this, templat, Toast.LENGTH_SHORT).show()
+end
+
+
 

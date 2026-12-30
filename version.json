@@ -1,9 +1,9 @@
 {
   "appname": "ExtensionMaker",
   "androluaVersion": "V5.3",
-  "version": "1.9",
-  "versionCode": 19,
-  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v1.9/ExtensionMaker.ppk",
-  "notes": "Every provider now uses one OpenAI-Compatible chat completion request.\nThe separate Gemini code path has been removed.\nGemini is called through its OpenAI-Compatible endpoint with the same bearer key authentication.\nProvider list is expanded to 20, each with its own base URL, default model and key page.\nError now report the HTTP status, provider name, model and the full request URL, so a wrong URL is visible immediately.\nThe old gemini model is no longer in the list, the default Gemini model is gemini-3.5-flash-lite.\nProvider and model are still not saved with the key, so switching provider keeps the key you already entered.",
+  "version": "2.0",
+  "versionCode": 20,
+  "downloadUrl": "https://github.com/nitinscriptsdev/ExtensionMaker/releases/download/v2.0/ExtensionMaker.ppk",
+  "notes": "V2.0\n-Templates spinner with 2925 extension ideas, All in english\n- Templates file now loads from ExtensionMaker folder\n- Fixed crash when picking a template\n- Fixed silent failure when templates.json is missing",
   "developer": "NitinScripts"
 }

@@ -2,8 +2,8 @@ json = require "cjson"
 
 local constants = {}
 
-constants.APP_VERSION = "1.9"
-constants.APP_VERSION_CODE = 19
+constants.APP_VERSION = "2.0"
+constants.APP_VERSION_CODE = 20
 
 constants.DEFAULT_PROVIDER = "gemini"
 
